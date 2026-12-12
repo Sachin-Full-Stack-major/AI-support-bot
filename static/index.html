@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaSupport AI — Customer Support & FAQ Chatbot</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">NS</div>
+        <div>
+          <h1>NovaSupport AI</h1>
+          <p class="subtitle">Contextual NLP Customer Support • NLTK + Transformers + FastAPI + SQLite</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="engine-badge" class="status-pill">Checking NLP engine...</span>
+        <nav class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="chat">Chat Assistant</button>
+          <button class="tab-btn" data-tab="logs">Interaction Logs & Analytics</button>
+          <button class="tab-btn" data-tab="faqs">Knowledge Base</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- CHAT TAB -->
+    <main id="tab-chat" class="tab-panel active">
+      <div class="chat-layout">
+        <aside class="chat-sidebar">
+          <div class="card">
+            <div class="card-header">
+              <h3>Conversation Context</h3>
+              <button id="new-session-btn" class="btn-secondary btn-sm">New Session</button>
+            </div>
+            <div class="context-meta">
+              <div><span class="label">Session ID:</span> <code id="session-id-label">—</code></div>
+              <div><span class="label">Active Topic:</span> <span id="context-topic-label" class="pill">General</span></div>
+              <div><span class="label">Entities:</span> <span id="context-entities-label">None yet</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Try Sample Queries</h3>
+            <div class="sample-list">
+              <button class="sample-btn">Where is my order #ORD-4821?</button>
+              <button class="sample-btn">Can I cancel it?</button>
+              <button class="sample-btn">How long does shipping take?</button>
+              <button class="sample-btn">What about international?</button>
+              <button class="sample-btn">How do I reset my password?</button>
+              <button class="sample-btn">I want to talk to a human agent</button>
+            </div>
+          </div>
+        </aside>
+
+        <section class="chat-main card">
+          <div id="chat-messages" class="chat-messages"></div>
+          <form id="chat-form" class="chat-input-bar">
+            <input
+              id="chat-input"
+              type="text"
+              placeholder="Ask about orders, shipping, returns, billing, or account security..."
+              autocomplete="off"
+              required
+            />
+            <button type="submit" class="btn-primary">Send</button>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <!-- LOGS & ANALYTICS TAB -->
+    <main id="tab-logs" class="tab-panel">
+      <div class="stats-grid" id="analytics-cards"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Top Detected Intents</h3>
+          <button id="refresh-logs-btn" class="btn-secondary btn-sm">Refresh</button>
+        </div>
+        <div id="intent-chips" class="intent-chips"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header wrap">
+          <h3>User Interaction Logs (SQLite)</h3>
+          <div class="filter-bar">
+            <input id="log-search" type="search" placeholder="Search queries or replies..." />
+            <label class="checkbox-label">
+              <input id="log-escalated-only" type="checkbox" />
+              Escalated only
+            </label>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>Session</th>
+                <th>User Message</th>
+                <th>Intent / Topic</th>
+                <th>Confidence</th>
+                <th>Sentiment</th>
+                <th>Latency</th>
+                <th>Feedback</th>
+              </tr>
+            </thead>
+            <tbody id="logs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Escalated Support Tickets</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ticket ID</th>
+                <th>Session</th>
+                <th>Reason</th>
+                <th>Topic</th>
+                <th>User Message</th>
+                <th>Status</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody id="tickets-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- KNOWLEDGE BASE TAB -->
+    <main id="tab-faqs" class="tab-panel">
+      <div class="kb-layout">
+        <section class="card">
+          <div class="card-header">
+            <h3>Add New FAQ Entry</h3>
+          </div>
+          <form id="faq-form" class="stack-form">
+            <label>
+              Category
+              <input id="faq-category" type="text" placeholder="e.g. Orders & Tracking" required />
+            </label>
+            <label>
+              Intent Key
+              <input id="faq-intent" type="text" placeholder="e.g. gift_wrapping" required />
+            </label>
+            <label>
+              Question
+              <input id="faq-question" type="text" placeholder="Do you offer gift wrapping?" required />
+            </label>
+            <label>
+              Answer
+              <textarea id="faq-answer" rows="3" placeholder="Provide the support answer..." required></textarea>
+            </label>
+            <label>
+              Training Patterns (comma-separated)
+              <input id="faq-patterns" type="text" placeholder="gift wrap, wrap as present, gift message" />
+            </label>
+            <button type="submit" class="btn-primary">Add FAQ & Re-index NLP</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h3>Indexed Knowledge Base (<span id="faq-count">0</span>)</h3>
+          </div>
+          <div id="faq-list" class="faq-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
